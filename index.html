@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cuentas claras</title>
+<meta name="description" content="Gastos compartidos entre amigos, viajes y pisos. Gratis, sin registrarse, por WhatsApp y Bizum.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#334341">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuentas claras">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: de colegas, claro y directo; nada de tecnicismos
+   IDEA: una libreta de cuentas que se pasa por el grupo de WhatsApp
+   COLOUR and TYPE: verde abeto, papel blanco, acento turquesa Ecoenergía; Karla
+   LAYOUT: una columna, pestañas abajo del título, botones grandes */
+:root{color-scheme:light dark;--bg:light-dark(#f9f9f9,#1c2524);--card:light-dark(#fff,#26302f);--ink:light-dark(#334341,#eef3f2);--mut:light-dark(#66736f,#a7b5b1);--pine:#334341;--acc:#25b299;--wa:#1faa59;--neg:light-dark(#c0392b,#ff8a7a);--pos:light-dark(#11815a,#7ee0b5);--line:light-dark(#e3e6e5,#3a4644);--soft:light-dark(#eef6f4,#22312e)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Karla,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3{font-family:Karla,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.wrap{max-width:640px;margin:0 auto;padding:0 max(4vw,16px)}
+button,.btn{font:600 16px/1 Karla,sans-serif;min-height:48px;padding:0 18px;border-radius:14px;border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn-main{background:var(--acc);color:#fff}.btn-wa{background:var(--wa);color:#fff}.btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}.btn-dark{background:var(--pine);color:#fff}
+.btn-sm{min-height:40px;padding:0 14px;font-size:14px;border-radius:12px}
+.btn[aria-disabled=true],button:disabled{opacity:.45;pointer-events:none}
+button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+input,textarea,select{font:16px Karla,sans-serif;width:100%;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+textarea{resize:vertical;min-height:90px}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+.view{display:none;padding:22px 0 110px}.view.on{display:block}
+.muted{color:var(--mut);font-size:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{margin-left:auto}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+.g2 .full{grid-column:1/-1}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.msg{padding:12px 14px;border-radius:12px;margin-top:12px;font-size:14px;background:light-dark(#fdeced,#3a1517);color:light-dark(#8a1c22,#ffb4b8)}
+.msg.good{background:light-dark(#e6f6ec,#123a24);color:light-dark(#11612f,#9ee6b8)}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+@media(max-width:560px){.g2{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+nav.apps{background:var(--pine);padding:0 0 12px}
+nav.apps .wrap{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#ffffff1a;border-radius:14px;padding:4px}
+nav.apps a{min-height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:6px;color:#fff;text-decoration:none;font-weight:700;font-size:15px}
+nav.apps a[aria-current=page]{background:#fff;color:var(--pine)}
+header.top{background:var(--pine);color:#fff;padding:18px 0 14px}
+header.top .wrap{display:flex;align-items:center;gap:12px}
+header.top a.home{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px}
+header.top h1{font-size:21px;white-space:nowrap}
+header.top a.home{flex:1 1 auto}
+header.top small{display:block;opacity:.75;font:500 13px Karla,sans-serif}
+header.top img{height:30px;max-width:110px;object-fit:contain;flex:0 1 auto;width:auto;background:#fff;border-radius:8px;padding:3px 6px;margin-left:auto}
+
+.hero h2{font-size:clamp(30px,7vw,42px);margin-bottom:8px}
+.glist{display:grid;gap:10px;margin-top:18px}
+.gitem{display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;text-decoration:none;color:var(--ink)}
+.gitem b{display:block;font-size:17px}
+.gitem .ico{width:48px;height:48px;border-radius:14px;background:var(--soft);display:grid;place-items:center;font-size:24px}
+.big2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+.big2 .btn{min-height:56px}
+
+.ad{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;margin-top:26px;padding:16px;border-radius:18px;background:var(--pine);color:#fff;text-decoration:none;position:relative}
+.ad small{position:absolute;top:8px;right:12px;font-size:11px;opacity:.7}
+.ad b{font:700 16px Karla,sans-serif;display:block;margin-bottom:2px}
+.ad span{font-size:14px;opacity:.9}
+.ad em{font-style:normal;display:inline-block;margin-top:8px;background:var(--acc);color:#fff;font-weight:600;font-size:14px;padding:8px 14px;border-radius:10px}
+.ad svg{width:56px;height:56px}
+
+.ghead{display:flex;align-items:flex-start;gap:12px}
+.ghead h2{font-size:clamp(26px,6vw,36px)}
+.totals{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.tot{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px}
+.tot span{display:block;font-size:13px;color:var(--mut)}
+.tot b{font-size:22px;font-variant-numeric:tabular-nums}
+.tabs{display:flex;gap:6px;margin-top:16px;overflow-x:auto;scrollbar-width:none;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:5}
+.tabs button{min-height:40px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:15px;flex:none}
+.tabs button[aria-selected=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.pend{background:light-dark(#fff6df,#3a3216);border:1.5px solid light-dark(#f1d48b,#6b5a26);border-radius:16px;padding:14px;margin-top:14px}
+.pend p{margin:0 0 10px;font-size:15px}
+
+.exp{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;background:none;border-left:0;border-right:0;border-bottom:0;width:100%;text-align:left;color:var(--ink);font:inherit;border-radius:0;min-height:0}
+.exp:first-child{border-top:0}
+.exp .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;font-size:22px}
+.exp b{display:block;font-size:16px;overflow-wrap:anywhere}
+.exp small{color:var(--mut);font-size:13px}
+.exp .am{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.exp .am small{display:block;font-weight:500}
+.day{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:16px 0 0}
+.fab{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));min-height:56px;padding:0 26px;border-radius:999px;box-shadow:0 8px 24px #0003;z-index:20;font-size:17px}
+
+.bal{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.bal:first-child{border-top:0}
+.bar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;border-radius:6px}
+.tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tr:first-child{border-top:0}
+.tr b{font-variant-numeric:tabular-nums}
+
+.pay{border:2px solid var(--acc);border-radius:18px;padding:18px;margin-top:14px;background:var(--card)}
+.pay h3{font-size:20px}
+.pay .amt{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.field{display:flex;align-items:center;gap:10px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.field span{font-size:13px;color:var(--mut);display:block}
+.field b{font-size:18px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.field .btn,.field button{margin-left:auto;flex:none}
+.bizum{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#05c3dd}
+ol.steps{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--mut)}
+ol.steps li{margin:3px 0}
+
+.who{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.who button{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.who button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cats{display:flex;gap:6px;flex-wrap:wrap}
+.cats button{min-height:40px;padding:0 12px;border-radius:999px;background:var(--card);color:var(--ink);border:1.5px solid var(--line);font-size:14px}
+.cats button[aria-pressed=true]{background:var(--pine);color:#fff;border-color:var(--pine)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{min-height:40px;background:transparent;color:var(--ink);font-size:15px}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 4px #0002}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.split:first-child{border-top:0}
+.split label{margin:0;display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px;min-height:44px;cursor:pointer}
+.split input[type=checkbox]{width:22px;height:22px;min-height:0;accent-color:var(--acc);flex:none}
+.split .sh{text-align:right;font-variant-numeric:tabular-nums;color:var(--mut)}
+.split input[type=text]{text-align:right;min-height:42px;padding:8px 10px}
+.prow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 48px;gap:8px;margin-top:8px}
+.prow .x,.x{background:transparent;color:var(--mut);border:1.5px solid var(--line);padding:0;min-width:48px}
+.pedit{border-top:1px solid var(--line);padding:12px 0}
+.pedit:first-child{border-top:0}
+.cbar{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0}
+.pop{position:fixed;inset:0;background:#0009;display:grid;place-items:center;z-index:60;padding:20px}
+.popbox{background:var(--card);border-radius:22px;padding:22px;max-width:380px;width:100%;position:relative;text-align:center}
+.popbox h3{font-size:22px;margin:10px 0 6px}.popbox p{margin:0 0 16px;color:var(--mut)}
+.popsvg{width:84px;height:84px;margin:12px auto 0;background:var(--pine);border-radius:20px;padding:10px}.popsvg svg{width:100%;height:100%}
+.popx{position:absolute;top:10px;right:10px;min-height:40px;width:40px;padding:0;background:transparent;color:var(--mut);border:1.5px solid var(--line);border-radius:50%}
+footer.foot{background:var(--pine);color:#d8e3e0;padding:22px 0 100px;font-size:14px;text-align:center}
+footer.foot a{color:#fff;font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--pine);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;opacity:0;transition:all .25s;z-index:50;max-width:90vw;text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.empty{text-align:center;padding:30px 10px;color:var(--mut)}
+.empty div{font-size:44px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><a class="home" href="#">
+<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="5" width="34" height="30" rx="6" fill="#25b299"/><path d="M10 15h20M10 21h14M10 27h9" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="29" cy="27" r="6" fill="#fff"/><path d="M26.5 27l1.8 1.8 3.2-3.4" stroke="#25b299" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<span><h1>Cuentas claras</h1><small>Gastos compartidos · gratis</small></span></a>
+<img src="https://ecoenergiaasturias.com/wp-content/uploads/2023/07/Diseno-sin-titulo-50-e1688647174425.png" alt="Ecoenergía Asturias"></div></header>
+<nav class="apps" aria-label="Apps"><div class="wrap"><a href="https://amigoinvisible.ecoenergiaasturias.com/">🎁 Amigo invisible</a><a href="#" aria-current="page">💸 Reparto de gastos</a></div></nav>
+
+<main class="wrap">
+
+<!-- ========== INICIO ========== -->
+<section class="view" id="v-inicio">
+<div class="hero">
+<h2>Cada uno lo suyo, sin líos</h2>
+<p class="muted">Apuntad los gastos del viaje, la cena o el piso, y la app dice quién debe a quién. Se paga con Bizum. Gratis, sin registrarse y se comparte por WhatsApp.</p>
+</div>
+<div class="big2">
+<a class="btn btn-main" href="#nuevo">+ Nuevo grupo</a>
+<a class="btn btn-ghost" href="#unir">Unirme a un grupo</a>
+</div>
+<div id="glist" class="glist"></div>
+<div id="ad1"></div>
+</section>
+
+<!-- ========== NUEVO GRUPO ========== -->
+<section class="view" id="v-nuevo">
+<h2 style="font-size:clamp(26px,6vw,36px)">Nuevo grupo</h2>
+<div class="card">
+<label for="nNombre" style="margin-top:0">Nombre del grupo</label>
+<input id="nNombre" placeholder="Viaje a Oporto, Piso, Cena de Navidad…" maxlength="60">
+<label>Quiénes sois</label>
+<p class="muted" style="margin:0">Nombre y móvil de cada uno. El móvil sirve para WhatsApp y para hacerle Bizum.</p>
+<div id="nPeople"></div>
+<div class="actions"><button class="btn-ghost btn-sm" id="nAdd">+ Añadir persona</button></div>
+<label for="nMe">¿Quién eres tú?</label>
+<select id="nMe"></select>
+<div id="nMsg"></div>
+<div class="actions"><button class="btn-main" id="nCrear" style="flex:1">Crear grupo</button></div>
+</div>
+</section>
+
+<!-- ========== UNIRSE ========== -->
+<section class="view" id="v-unir">
+<h2 style="font-size:clamp(26px,6vw,36px)">Unirme a un grupo</h2>
+<div class="card">
+<p style="margin-top:0">Lo normal es tocar el enlace que alguien mandó al grupo de WhatsApp y se abre solo. Si no te abre, copia aquí el mensaje entero:</p>
+<textarea id="uText" placeholder="Pega aquí el mensaje o el enlace"></textarea>
+<div id="uMsg"></div>
+<div class="actions"><button class="btn-main" id="uBtn">Abrir grupo</button></div>
+</div>
+</section>
+
+<!-- ========== GRUPO ========== -->
+<section class="view" id="v-grupo"><div id="gBody"></div></section>
+
+<!-- ========== GASTO ========== -->
+<section class="view" id="v-gasto"><div id="eBody"></div></section>
+
+</main>
+<footer class="foot"><div class="wrap">Cuentas claras es una app gratis de <a href="https://www.ecoenergiaasturias.com/?utm_source=cuentas-claras&amp;utm_medium=app&amp;utm_campaign=pie" target="_blank" rel="noopener">Ecoenergía Asturias</a><br>Aerotermia, placas solares, ventilación y reformas energéticas<br>Tienda online: <a href="https://ecoenergiashop.com/?utm_source=cuentas-claras&amp;utm_medium=app&amp;utm_campaign=pie" target="_blank" rel="noopener">ecoenergiashop.com</a></div></footer>
+<div class="pop" id="pop" hidden></div>
+<a class="btn btn-main fab" id="fab" href="#" hidden>+ Añadir gasto</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const FIXED_URL = "https://cuentas.ecoenergiaasturias.com/";
+const APP_URL = location.protocol === "https:" ? location.origin + location.pathname : FIXED_URL;
+const KEY = "cuentas-claras-v1";
+const CATS = {co:["🍽️","Comida y bebida"],su:["🛒","Súper"],al:["🏠","Alojamiento"],tr:["🚗","Transporte"],ga:["⛽","Gasolina"],oc:["🎉","Ocio"],cp:["🛍️","Compras"],ot:["📦","Otros"]};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = () => Math.random().toString(36).slice(2,8) + Date.now().toString(36).slice(-4);
+const now = () => Date.now();
+const today = () => new Date(Date.now() - new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const eur = c => (c/100).toLocaleString("es-ES",{minimumFractionDigits:2,maximumFractionDigits:2}) + " €";
+function cents(v) {
+  let s = String(v ?? "").replace(/[\s€]/g,"");
+  if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g,"").replace(",",".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g,"");
+  const n = Number(s); return isFinite(n) ? Math.round(n*100) : NaN;
+}
+const inputEur = c => c ? (c/100).toFixed(2).replace(".",",") : "";
+function normTel(t) {
+  let d = String(t||"").replace(/\D/g,"");
+  if (d.startsWith("00")) d = d.slice(2);
+  if (d.length === 9 && /^[6789]/.test(d)) d = "34" + d;
+  return d.length >= 10 ? d : "";
+}
+const tel9 = t => { const d = normTel(t); return d.startsWith("34") && d.length === 11 ? d.slice(2) : d; };
+const telFmt = t => { const d = tel9(t); return d.length === 9 ? d.replace(/(\d{3})(\d{3})(\d{3})/,"$1 $2 $3") : d; };
+const cleanIban = s => String(s||"").replace(/\s/g,"").toUpperCase();
+const ibanFmt = s => cleanIban(s).replace(/(.{4})/g,"$1 ").trim();
+const wa = (tel, text) => "https://wa.me/" + (tel||"") + "?text=" + encodeURIComponent(text);
+const fmtDay = d => { try { return new Date(d+"T12:00").toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long"}); } catch(e) { return d; } };
+
+/* ---------- datos ---------- */
+let DB = {g:{}, me:{}, pend:{}, seen:{}};
+try { const r = localStorage.getItem(KEY); if (r) DB = Object.assign(DB, JSON.parse(r)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e) {} };
+const live = G => G.e.filter(e => !e.x);
+const people = G => G.p.filter(p => !p.x);
+const P = (G, id) => G.p.find(p => p.i === id) || {i:id, n:"¿?"};
+const touch = G => { DB.pend[G.id] = true; DB.seen[G.id] = now(); save(); };
+
+function shares(e) {
+  if (e.m) return e.m;
+  const w = e.w || [], n = w.length, o = {};
+  if (!n) return o;
+  const base = Math.floor(e.a / n); let r = e.a - base*n;
+  w.forEach(id => { o[id] = base + (r > 0 ? 1 : 0); if (r > 0) r--; });
+  return o;
+}
+function balances(G) {
+  const b = {}; G.p.forEach(p => b[p.i] = 0);
+  live(G).forEach(e => { b[e.by] = (b[e.by]||0) + e.a; const s = shares(e); for (const k in s) b[k] = (b[k]||0) - s[k]; });
+  return b;
+}
+function settle(b) {
+  const deb = [], cre = [];
+  for (const k in b) { if (b[k] < 0) deb.push([k,-b[k]]); else if (b[k] > 0) cre.push([k,b[k]]); }
+  deb.sort((x,y) => y[1]-x[1]); cre.sort((x,y) => y[1]-x[1]);
+  const out = []; let i = 0, j = 0;
+  while (i < deb.length && j < cre.length) {
+    const m = Math.min(deb[i][1], cre[j][1]);
+    if (m > 0) out.push({de:deb[i][0], a:cre[j][0], c:m});
+    deb[i][1] -= m; cre[j][1] -= m;
+    if (!deb[i][1]) i++; if (!cre[j][1]) j++;
+  }
+  return out;
+}
+const gastosReales = G => live(G).filter(e => e.k !== "r");
+const totalG = G => gastosReales(G).reduce((s,e) => s + e.a, 0);
+const myShareTotal = (G, me) => gastosReales(G).reduce((s,e) => s + (shares(e)[me]||0), 0);
+
+/* ---------- enlace con el grupo dentro (comprimido) ---------- */
+function b64u(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i+0x8000)); return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function unb64u(s) { s = s.replace(/-/g,"+").replace(/_/g,"/"); while (s.length % 4) s += "="; const r = atob(s), u = new Uint8Array(r.length); for (let i=0;i<r.length;i++) u[i] = r.charCodeAt(i); return u; }
+async function pack(obj) {
+  const raw = new TextEncoder().encode(JSON.stringify(obj));
+  if (window.CompressionStream) {
+    try { const st = new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw")); return "z" + b64u(new Uint8Array(await new Response(st).arrayBuffer())); } catch(e) {}
+  }
+  return "j" + b64u(raw);
+}
+async function unpack(code) {
+  const t = code[0], u = unb64u(code.slice(1));
+  if (t === "z") { const st = new Blob([u]).stream().pipeThrough(new DecompressionStream("deflate-raw")); return JSON.parse(await new Response(st).text()); }
+  if (t === "j") return JSON.parse(new TextDecoder().decode(u));
+  throw new Error("formato");
+}
+const linkOf = async G => APP_URL + "#g=" + await pack(G);
+
+function sane(G) {
+  if (!G || typeof G !== "object" || typeof G.id !== "string") return null;
+  const str = (v,n) => String(v ?? "").slice(0,n);
+  const int = v => Math.max(0, Math.min(1e10, Math.round(Number(v)||0)));
+  const p = (Array.isArray(G.p) ? G.p : []).slice(0,60).map(x => ({i:str(x.i,20), n:str(x.n,40), t:str(x.t,20), b:str(x.b,40), u:int(x.u), ...(x.x?{x:1}:{})})).filter(x => x.i);
+  const ids = new Set(p.map(x => x.i));
+  const e = (Array.isArray(G.e) ? G.e : []).slice(0,3000).map(x => {
+    const o = {i:str(x.i,20), t:str(x.t,80), a:int(x.a), by:str(x.by,20), d:/^\d{4}-\d\d-\d\d$/.test(x.d) ? x.d : today(), c:CATS[x.c] ? x.c : "ot", k:x.k === "r" ? "r" : "g", u:int(x.u)};
+    if (x.m && typeof x.m === "object") { o.m = {}; for (const k in x.m) if (ids.has(k)) o.m[k] = int(x.m[k]); }
+    else o.w = (Array.isArray(x.w) ? x.w : []).map(v => str(v,20)).filter(v => ids.has(v));
+    if (x.x) o.x = 1;
+    return o;
+  }).filter(x => x.i && ids.has(x.by));
+  return {id:str(G.id,20), n:str(G.n,60) || "Grupo", nu:int(G.nu), p, e};
+}
+function merge(a, b) {
+  let nuevos = 0;
+  const mix = (A, B, count) => { const m = new Map(A.map(x => [x.i, x])); B.forEach(x => { const o = m.get(x.i); if (!o || (x.u||0) > (o.u||0)) { if (count && (!o || JSON.stringify(o) !== JSON.stringify(x))) nuevos++; m.set(x.i, x); } }); return [...m.values()]; };
+  const out = {id:a.id, n:(b.nu||0) > (a.nu||0) ? b.n : a.n, nu:Math.max(a.nu||0, b.nu||0), p:mix(a.p, b.p, false), e:mix(a.e, b.e, true)};
+  return {G:out, nuevos};
+}
+
+/* ---------- utilidades de interfaz ---------- */
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("on"), 2600); }
+async function copy(text, okMsg) { try { await navigator.clipboard.writeText(text); toast(okMsg || "Copiado ✓"); } catch(e) { prompt("Copia esto:", text); } }
+const SHOP_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M32 12c-8 9-14 16-14 24a14 14 0 0 0 28 0c0-8-6-15-14-24z" fill="#5fd0bb"/><path d="M32 30c-3 4-6 7-6 10a6 6 0 0 0 12 0c0-3-3-6-6-10z" fill="#ffd166"/></svg>`;
+const HOUSE_SVG = `<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#ffffff22"/><path d="M14 32 32 16l18 16v18H14z" fill="#5fd0bb"/><rect x="18" y="22" width="12" height="7" rx="1" fill="#ffd166" transform="rotate(-42 24 25)"/><rect x="28" y="36" width="8" height="14" fill="#334341"/></svg>`;
+const ADS = {
+  shop: c => ({href:`https://ecoenergiashop.com/?utm_source=cuentas-claras&utm_medium=app&utm_campaign=${c}`, svg:SHOP_SVG, t:"Ahorra en casa con ecoenergiashop.com", d:"Iluminación, climatización, calefacción y material para el hogar, con envío a domicilio.", cta:"Ver la tienda →"}),
+  web: c => ({href:`https://www.ecoenergiaasturias.com/?utm_source=cuentas-claras&utm_medium=app&utm_campaign=${c}`, svg:HOUSE_SVG, t:"¿Pagáis mucho de luz o calefacción?", d:"Ecoenergía Asturias: aerotermia, placas solares, ventilación y reformas energéticas. Presupuesto sin compromiso.", cta:"Pedir presupuesto →"})
+};
+let adTurn = 0;
+const AD = (c, which) => { const k = which || (adTurn++ % 2 ? "web" : "shop"); const a = ADS[k](c);
+  return `<a class="ad" href="${esc(a.href)}" target="_blank" rel="noopener"><small>Publicidad</small>${a.svg}<div><b>${a.t}</b><span>${a.d}</span><br><em>${a.cta}</em></div></a>`; };
+let popTurn = 0;
+function popAd(c) {
+  let last = 0; try { last = +localStorage.getItem(KEY+"-pop") || 0; } catch(e) {}
+  if (now() - last < 90000) return;
+  try { localStorage.setItem(KEY+"-pop", String(now())); } catch(e) {}
+  const a = ADS[popTurn++ % 2 ? "shop" : "web"](c);
+  const el = $("#pop");
+  el.innerHTML = `<div class="popbox" role="dialog" aria-modal="true" aria-label="Publicidad"><button class="popx" id="popX" aria-label="Cerrar">✕</button><small class="muted" style="display:block;padding:0 40px">Publicidad · esta app es gratis gracias a</small>
+    <div class="popsvg">${a.svg}</div><h3>${a.t}</h3><p>${a.d}</p>
+    <a class="btn btn-main" href="${esc(a.href)}" target="_blank" rel="noopener" style="width:100%">${a.cta}</a>
+    <button class="btn-ghost" id="popNo" style="width:100%;margin-top:8px">Seguir con las cuentas</button></div>`;
+  el.hidden = false;
+  const close = () => { el.hidden = true; el.innerHTML = ""; };
+  $("#popX").onclick = close; $("#popNo").onclick = close; el.onclick = e => { if (e.target === el) close(); };
+}
+let saves = 0;
+
+/* ---------- navegación ---------- */
+let TAB = "gastos";
+async function route() {
+  const h = location.hash.slice(1);
+  if (h.startsWith("g=")) return importar(h.slice(2));
+  const [v, id, sub] = h.split("/");
+  const show = n => { document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-"+n)); };
+  $("#fab").hidden = true;
+  if (v === "nuevo") { show("nuevo"); renderNuevo(); }
+  else if (v === "unir") { show("unir"); $("#uMsg").innerHTML = ""; }
+  else if (v === "grupo" && DB.g[id]) { show("grupo"); renderGrupo(id); }
+  else if (v === "gasto" && DB.g[id]) { show("gasto"); renderGasto(id, sub); }
+  else { show("inicio"); renderInicio(); }
+  window.scrollTo(0,0);
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- inicio ---------- */
+function renderInicio() {
+  const gs = Object.values(DB.g).sort((a,b) => (DB.seen[b.id]||0) - (DB.seen[a.id]||0));
+  $("#glist").innerHTML = gs.length ? `<h3 style="font-size:18px;margin-top:10px">Tus grupos</h3>` + gs.map(G => {
+    const me = DB.me[G.id]; const b = me ? balances(G)[me] || 0 : null;
+    const st = b === null ? "" : b > 0 ? `<span class="pos">te deben ${eur(b)}</span>` : b < 0 ? `<span class="neg">debes ${eur(-b)}</span>` : `<span class="muted">estás en paz</span>`;
+    return `<a class="gitem" href="#grupo/${esc(G.id)}"><div class="ico">💸</div><div><b>${esc(G.n)}</b><span class="muted">${people(G).length} personas · ${eur(totalG(G))}</span></div><div style="text-align:right;font-size:14px;font-weight:600">${st}${DB.pend[G.id] ? `<br><span class="muted">sin enviar</span>` : ""}</div></a>`;
+  }).join("") : `<div class="empty"><div>🧾</div>Aún no tienes grupos. Crea uno o abre el enlace que te pasaron por WhatsApp.</div>`;
+  $("#ad1").innerHTML = AD("inicio","shop") + AD("inicio","web");
+}
+
+/* ---------- nuevo grupo ---------- */
+let NP = [];
+function renderNuevo() {
+  if (!NP.length) NP = [{i:uid(),n:"",t:""},{i:uid(),n:"",t:""},{i:uid(),n:"",t:""}];
+  $("#nPeople").innerHTML = NP.map((p,k) => `<div class="prow" data-k="${k}">
+    <input data-f="n" placeholder="Nombre" aria-label="Nombre ${k+1}" value="${esc(p.n)}" maxlength="40">
+    <input data-f="t" type="tel" inputmode="tel" placeholder="Móvil" aria-label="Móvil ${k+1}" value="${esc(p.t)}">
+    <button class="x" data-del aria-label="Quitar">✕</button></div>`).join("");
+  fillMe();
+}
+function fillMe() {
+  const sel = $("#nMe"), cur = sel.value;
+  sel.innerHTML = NP.filter(p => p.n.trim()).map(p => `<option value="${p.i}" ${p.i===cur?"selected":""}>${esc(p.n)}</option>`).join("") || `<option value="">Escribe primero los nombres</option>`;
+}
+$("#nPeople").addEventListener("input", e => { const r = e.target.closest(".prow"); if (!r) return; NP[+r.dataset.k][e.target.dataset.f] = e.target.value; if (e.target.dataset.f === "n") fillMe(); });
+$("#nPeople").addEventListener("click", e => { if (!e.target.closest("[data-del]")) return; NP.splice(+e.target.closest(".prow").dataset.k, 1); renderNuevo(); });
+$("#nAdd").onclick = () => { NP.push({i:uid(),n:"",t:""}); renderNuevo(); $("#nPeople .prow:last-child input").focus(); };
+$("#nCrear").onclick = () => {
+  const nombre = $("#nNombre").value.trim(); const ps = NP.filter(p => p.n.trim());
+  const err = !nombre ? "Ponle nombre al grupo." : ps.length < 2 ? "Hacen falta al menos dos personas." : new Set(ps.map(p => p.n.trim().toLowerCase())).size !== ps.length ? "Hay dos personas con el mismo nombre. Añade una inicial para distinguirlas." : !$("#nMe").value ? "Elige quién eres tú." : "";
+  if (err) { $("#nMsg").innerHTML = `<div class="msg">${err}</div>`; return; }
+  const G = {id:uid(), n:nombre, nu:now(), p:ps.map(p => ({i:p.i, n:p.n.trim(), t:p.t.trim(), b:"", u:now()})), e:[]};
+  DB.g[G.id] = G; DB.me[G.id] = $("#nMe").value; DB.pend[G.id] = true; DB.seen[G.id] = now(); save();
+  NP = []; $("#nNombre").value = ""; $("#nMsg").innerHTML = "";
+  TAB = "gastos"; location.hash = "#grupo/" + G.id;
+  setTimeout(() => toast("Grupo creado. Envíalo al grupo de WhatsApp 👇"), 300);
+};
+
+/* ---------- unirse / importar ---------- */
+$("#uBtn").onclick = () => {
+  const m = $("#uText").value.match(/#g=([A-Za-z0-9_-]+)/);
+  if (!m) { $("#uMsg").innerHTML = `<div class="msg">No encuentro el enlace del grupo en ese texto. Copia el mensaje entero.</div>`; return; }
+  $("#uText").value = ""; location.hash = "#g=" + m[1];
+};
+async function importar(code) {
+  let G;
+  try { G = sane(await unpack(code)); } catch(e) { G = null; }
+  if (!G) { history.replaceState(null, "", "#"); route(); toast("Ese enlace está incompleto. Pide que te lo reenvíen."); return; }
+  let msg;
+  if (DB.g[G.id]) {
+    const r = merge(DB.g[G.id], G); DB.g[G.id] = r.G;
+    msg = r.nuevos ? `Grupo al día: ${r.nuevos} ${r.nuevos === 1 ? "cambio nuevo" : "cambios nuevos"}` : "Ya tenías todo al día";
+  } else { DB.g[G.id] = G; msg = "Te has unido a «" + G.n + "»"; }
+  DB.seen[G.id] = now(); save();
+  TAB = "gastos"; history.replaceState(null, "", "#grupo/" + G.id); route();
+  setTimeout(() => toast(msg), 200);
+  setTimeout(() => popAd("al-abrir"), 1800);
+}
+
+/* ---------- grupo ---------- */
+let CUR = null;
+async function renderGrupo(id) {
+  const G = DB.g[id]; CUR = G; DB.seen[id] = now(); save();
+  const me = DB.me[id] && P(G, DB.me[id]).n !== "¿?" ? DB.me[id] : "";
+  const b = balances(G);
+  let html = `<div class="ghead"><div><h2>${esc(G.n)}</h2><p class="muted" style="margin:4px 0 0">${people(G).map(p => esc(p.n)).join(" · ")}</p></div></div>`;
+
+  if (!me) {
+    html += `<div class="card"><h3 style="font-size:19px">¿Quién eres tú?</h3><p class="muted" style="margin:4px 0 0">Así te digo cuánto debes y a quién.</p>
+      <div class="who">${people(G).map(p => `<button data-me="${p.i}">${esc(p.n)}</button>`).join("")}</div>
+      <details style="margin-top:10px"><summary class="muted" style="cursor:pointer">No estoy en la lista</summary>
+      <div class="g2"><div><label for="jN">Tu nombre</label><input id="jN" maxlength="40"></div><div><label for="jT">Tu móvil</label><input id="jT" type="tel" inputmode="tel"></div></div>
+      <div class="actions"><button class="btn-main btn-sm" id="jBtn">Añadirme</button></div></details></div>`;
+  } else {
+    const mb = b[me] || 0;
+    html += `<div class="totals"><div class="tot"><span>Gastos del grupo</span><b>${eur(totalG(G))}</b></div>
+      <div class="tot"><span>${esc(P(G,me).n)}, tu saldo</span><b class="${mb>0?"pos":mb<0?"neg":""}">${mb>0?"+":mb<0?"−":""}${eur(Math.abs(mb))}</b></div></div>`;
+  }
+
+  html += `<div class="pend" id="share" ${DB.pend[id] ? "" : "style='background:var(--card);border-color:var(--line)'"}>
+    <p>${DB.pend[id] ? "<b>Tienes cambios sin enviar.</b> Mándalos al grupo de WhatsApp para que todos tengan las cuentas al día." : "Para que los demás vean los gastos, manda el enlace al grupo de WhatsApp cada vez que apuntes algo."}</p>
+    <div class="row"><a class="btn btn-wa btn-sm" id="shWa" aria-disabled="true" target="_blank" rel="noopener">Enviar por WhatsApp</a><button class="btn-ghost btn-sm" id="shCopy">Copiar enlace</button></div></div>`;
+
+  const tabs = [["gastos","Gastos"],["saldos","Saldos"],["pagar","Pagar 💸"],["resumen","Resumen"],["ajustes","Ajustes"]];
+  html += `<div class="tabs" role="tablist">${tabs.map(([k,t]) => `<button role="tab" data-tab="${k}" aria-selected="${TAB===k}">${t}</button>`).join("")}</div><div id="tabBody">`;
+  html += TAB === "saldos" ? tabSaldos(G, b) : TAB === "pagar" ? tabPagar(G, b, me) : TAB === "resumen" ? tabResumen(G, me) : TAB === "ajustes" ? tabAjustes(G) : tabGastos(G, me);
+  html += `</div>` + AD("grupo-" + TAB);
+  $("#gBody").innerHTML = html;
+  $("#fab").href = "#gasto/" + id; $("#fab").hidden = !(TAB === "gastos" || TAB === "saldos");
+
+  const text = await shareText(G);
+  if (CUR !== G || !$("#shWa")) return;
+  $("#shWa").href = wa("", text); $("#shWa").setAttribute("aria-disabled", "false");
+  if (TAB === "pagar") fillPayLinks(G, me);
+}
+async function shareText(G) {
+  const n = gastosReales(G).length;
+  return `💸 Cuentas de «${G.n}»\nGastos: ${eur(totalG(G))} (${n} ${n===1?"gasto":"gastos"})\n\nToca el enlace para ver quién debe a quién y apuntar gastos. Es gratis y sin registrarse:\n${await linkOf(G)}\n\n— App gratis de Ecoenergía Asturias · ecoenergiaasturias.com · Tienda: ecoenergiashop.com`;
+}
+function markSent() { if (!CUR) return; DB.pend[CUR.id] = false; save(); const s = $("#share"); if (s) { s.style.background = "var(--card)"; s.style.borderColor = "var(--line)"; s.querySelector("p").textContent = "Enviado ✓ Cada vez que apuntes algo, vuelve a mandar el enlace."; } }
+
+$("#gBody").addEventListener("click", async e => {
+  const G = CUR; if (!G) return;
+  const t = e.target.closest("button,a"); if (!t) return;
+  if (t.dataset.tab) { TAB = t.dataset.tab; renderGrupo(G.id); return; }
+  if (t.dataset.me) { DB.me[G.id] = t.dataset.me; save(); renderGrupo(G.id); return; }
+  if (t.id === "shWa") { setTimeout(markSent, 400); return; }
+  if (t.id === "shCopy") { await copy(await shareText(G), "Enlace copiado. Pégalo en el grupo de WhatsApp"); markSent(); return; }
+  if (t.id === "jBtn") {
+    const n = $("#jN").value.trim(); if (!n) { $("#jN").focus(); return; }
+    if (people(G).some(p => p.n.toLowerCase() === n.toLowerCase())) { toast("Ya hay alguien con ese nombre"); return; }
+    const p = {i:uid(), n, t:$("#jT").value.trim(), b:"", u:now()}; G.p.push(p); DB.me[G.id] = p.i; touch(G); renderGrupo(G.id); return;
+  }
+  if (t.dataset.edit) { location.hash = `#gasto/${G.id}/${t.dataset.edit}`; return; }
+  if (t.dataset.cp) { copy(t.dataset.cp, t.dataset.ok); return; }
+  if (t.dataset.paid) {
+    const [to, c] = t.dataset.paid.split(":"); const me = DB.me[G.id];
+    if (!confirm(`¿Apuntar que has pagado ${eur(+c)} a ${P(G,to).n}?`)) return;
+    G.e.push({i:uid(), t:"Pago a " + P(G,to).n, a:+c, by:me, w:[to], d:today(), c:"ot", k:"r", u:now()}); touch(G);
+    renderGrupo(G.id); toast("Apuntado ✓ Ahora envía el enlace al grupo"); setTimeout(() => popAd("tras-pago"), 1500); return;
+  }
+  if (t.dataset.got) {
+    const [from, c] = t.dataset.got.split(":"); const me = DB.me[G.id];
+    if (!confirm(`¿Apuntar que ${P(G,from).n} te ha pagado ${eur(+c)}?`)) return;
+    G.e.push({i:uid(), t:"Pago a " + P(G,me).n, a:+c, by:from, w:[me], d:today(), c:"ot", k:"r", u:now()}); touch(G);
+    renderGrupo(G.id); toast("Apuntado ✓ Ahora envía el enlace al grupo"); return;
+  }
+  if (t.dataset.pdel) {
+    const id = t.dataset.pdel; const used = live(G).some(x => x.by === id || (x.w||[]).includes(id) || (x.m && x.m[id]));
+    if (used) { toast("No se puede quitar: tiene gastos apuntados"); return; }
+    const p = P(G,id); p.x = 1; p.u = now(); touch(G); renderGrupo(G.id); return;
+  }
+  if (t.id === "pAdd") { G.p.push({i:uid(), n:"Nueva persona", t:"", b:"", u:now()}); touch(G); renderGrupo(G.id); return; }
+  if (t.id === "gDel") { if (!confirm("¿Quitar este grupo de tu móvil? A los demás no les afecta.")) return; delete DB.g[G.id]; delete DB.me[G.id]; delete DB.pend[G.id]; save(); location.hash = "#"; return; }
+  if (t.id === "meChange") { delete DB.me[G.id]; save(); renderGrupo(G.id); return; }
+});
+$("#gBody").addEventListener("change", e => {
+  const G = CUR; if (!G) return; const f = e.target.dataset.pf;
+  if (f) { const p = P(G, e.target.closest("[data-pid]").dataset.pid); const v = e.target.value.trim();
+    if (f === "n" && !v) { e.target.value = p.n; return; }
+    p[f] = f === "b" ? cleanIban(v) : v; p.u = now(); touch(G); toast("Guardado"); return; }
+  if (e.target.id === "gName") { const v = e.target.value.trim(); if (!v) return; G.n = v; G.nu = now(); touch(G); toast("Guardado"); }
+});
+
+function tabGastos(G, me) {
+  const es = live(G).slice().sort((a,b) => b.d.localeCompare(a.d) || (b.u||0) - (a.u||0));
+  if (!es.length) return `<div class="empty"><div>🧾</div>Aún no hay gastos. Toca <b>+ Añadir gasto</b> para apuntar el primero.</div>`;
+  let out = "", day = "";
+  es.forEach(e => {
+    if (e.d !== day) { if (day) out += `</div>`; day = e.d; out += `<p class="day">${esc(fmtDay(e.d))}</p><div class="card" style="padding:4px 16px;margin-top:6px">`; }
+    const s = shares(e)[me] || 0;
+    const sub = e.k === "r" ? `${esc(P(G,e.by).n)} → ${esc(P(G,(e.w||[])[0]).n)}` : `Pagó ${esc(P(G,e.by).n)}`;
+    const mine = !me || e.k === "r" ? "" : e.by === me ? `<small class="pos">te deben ${eur(e.a - s)}</small>` : s ? `<small class="neg">te toca ${eur(s)}</small>` : `<small>no participas</small>`;
+    out += `<button class="exp" data-edit="${e.i}"><div class="ic">${e.k === "r" ? "🤝" : CATS[e.c][0]}</div><div><b>${esc(e.t || CATS[e.c][1])}</b><small>${sub}</small></div><div class="am">${eur(e.a)}${mine}</div></button>`;
+  });
+  return out + `</div>`;
+}
+function tabSaldos(G, b) {
+  const ps = people(G); const max = Math.max(1, ...ps.map(p => Math.abs(b[p.i]||0)));
+  const tr = settle(b);
+  return `<div class="card"><h3 style="font-size:18px;margin-bottom:6px">Saldos</h3>${ps.map(p => { const v = b[p.i]||0; const w = Math.abs(v)/max*50;
+    return `<div class="bal"><span>${esc(p.n)}</span><b class="${v>0?"pos":v<0?"neg":""}">${v>0?"+":v<0?"−":""}${eur(Math.abs(v))}</b>
+      <div class="bar"><i style="${v>=0?`left:50%;width:${w}%;background:var(--acc)`:`right:50%;width:${w}%;background:var(--neg)`}"></i></div></div>`; }).join("")}
+    <p class="muted" style="margin:10px 0 0">En verde, a quien le deben dinero; en rojo, quien debe.</p></div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Para quedar en paz</h3>
+    ${tr.length ? tr.map(x => `<div class="tr"><span><b>${esc(P(G,x.de).n)}</b> paga a <b>${esc(P(G,x.a).n)}</b></span><b>${eur(x.c)}</b></div>`).join("") + `<p class="muted" style="margin:10px 0 0">Con estos pagos, todos en paz. Para pagar con Bizum, ve a la pestaña <b>Pagar</b>.</p>` : `<p class="muted" style="margin:0">Estáis todos en paz 🎉</p>`}</div>`;
+}
+function tabPagar(G, b, me) {
+  if (!me) return `<div class="empty"><div>👆</div>Dime arriba quién eres y te digo a quién pagar.</div>`;
+  const tr = settle(b); const debo = tr.filter(x => x.de === me), meDeben = tr.filter(x => x.a === me);
+  let out = "";
+  if (!debo.length && !meDeben.length) return `<div class="empty"><div>🎉</div>No debes nada y nadie te debe. ¡Cuentas claras!</div>`;
+  debo.forEach(x => {
+    const to = P(G, x.a), t = tel9(to.t), ib = cleanIban(to.b);
+    out += `<div class="pay"><h3>Págale a ${esc(to.n)}</h3><div class="amt">${eur(x.c)}</div>
+      <div class="field"><div><span>Importe</span><b>${inputEur(x.c)} €</b></div><button class="btn-ghost btn-sm" data-cp="${inputEur(x.c)}" data-ok="Importe copiado">Copiar</button></div>
+      ${t ? `<div class="field"><div><span class="bizum">Bizum</span><b>${esc(telFmt(to.t))}</b></div><button class="btn-main btn-sm" data-cp="${esc(t)}" data-ok="Móvil copiado. Ahora abre tu banco → Bizum">Copiar móvil</button></div>` : `<p class="muted">${esc(to.n)} no tiene el móvil puesto. Añádelo en Ajustes.</p>`}
+      ${ib ? `<div class="field"><div><span>Transferencia (IBAN)</span><b style="font-size:15px">${esc(ibanFmt(ib))}</b></div><button class="btn-ghost btn-sm" data-cp="${esc(ib)}" data-ok="IBAN copiado">Copiar</button></div>` : ""}
+      <ol class="steps"><li>Toca <b>Copiar móvil</b>.</li><li>Abre la app de tu banco y entra en <b>Bizum → Enviar dinero</b>.</li><li>Pega el móvil, pon <b>${eur(x.c)}</b> y en el concepto «${esc(G.n.slice(0,30))}».</li><li>Vuelve aquí y toca <b>Ya le he pagado</b>.</li></ol>
+      <div class="actions"><button class="btn-dark" data-paid="${x.a}:${x.c}" style="flex:1">✓ Ya le he pagado</button>
+      ${normTel(to.t) ? `<a class="btn btn-wa btn-sm" data-wa-paid="${x.a}:${x.c}" target="_blank" rel="noopener" aria-disabled="true">Avisarle</a>` : ""}</div></div>`;
+  });
+  if (meDeben.length) {
+    out += `<div class="card"><h3 style="font-size:18px">Te deben</h3>`;
+    meDeben.forEach(x => {
+      const from = P(G, x.de);
+      out += `<div class="tr"><span><b>${esc(from.n)}</b> te debe <b>${eur(x.c)}</b></span><span class="row">
+        ${normTel(from.t) ? `<a class="btn btn-wa btn-sm" data-wa-ask="${x.de}:${x.c}" target="_blank" rel="noopener" aria-disabled="true">Pedírselo</a>` : ""}
+        <button class="btn-ghost btn-sm" data-got="${x.de}:${x.c}">Ya me pagó</button></span></div>`;
+    });
+    const yo = P(G, me);
+    out += (tel9(yo.t) ? "" : `<p class="msg">Pon tu móvil en <b>Ajustes</b> para que te puedan hacer Bizum.</p>`) + `</div>`;
+  }
+  return out;
+}
+async function fillPayLinks(G, me) {
+  const link = await linkOf(G); const yo = P(G, me);
+  document.querySelectorAll("[data-wa-ask]").forEach(a => {
+    const [id, c] = a.dataset.waAsk.split(":"); const p = P(G, id);
+    const txt = `Hola ${p.n} 👋 De las cuentas de «${G.n}» te toca pagarme ${eur(+c)}.` + (tel9(yo.t) ? `\nBizum a mi móvil: ${telFmt(yo.t)}` : "") + (cleanIban(yo.b) ? `\nO transferencia: ${ibanFmt(yo.b)}` : "") + `\n\nAquí están las cuentas:\n${link}\n\n(App gratis de Ecoenergía Asturias · ecoenergiaasturias.com)`;
+    a.href = wa(normTel(p.t), txt); a.setAttribute("aria-disabled","false");
+  });
+  document.querySelectorAll("[data-wa-paid]").forEach(a => {
+    const [id, c] = a.dataset.waPaid.split(":"); const p = P(G, id);
+    a.href = wa(normTel(p.t), `Hola ${p.n} 👋 Te acabo de hacer un Bizum de ${eur(+c)} por las cuentas de «${G.n}». ¡Cuentas claras! ✅\n\n(Hecho con Cuentas claras, app gratis de Ecoenergía Asturias)`); a.setAttribute("aria-disabled","false");
+  });
+}
+function tabResumen(G, me) {
+  const es = gastosReales(G); const tot = totalG(G);
+  if (!es.length) return `<div class="empty"><div>📊</div>Cuando apuntéis gastos, aquí verás en qué se va el dinero.</div>`;
+  const byCat = {}; es.forEach(e => byCat[e.c] = (byCat[e.c]||0) + e.a);
+  const cats = Object.entries(byCat).sort((a,b) => b[1]-a[1]);
+  const paid = {}, cons = {}; es.forEach(e => { paid[e.by] = (paid[e.by]||0) + e.a; const s = shares(e); for (const k in s) cons[k] = (cons[k]||0) + s[k]; });
+  return `<div class="totals"><div class="tot"><span>Total del grupo</span><b>${eur(tot)}</b></div>${me ? `<div class="tot"><span>Lo que te corresponde</span><b>${eur(myShareTotal(G, me))}</b></div>` : `<div class="tot"><span>Por persona (media)</span><b>${eur(Math.round(tot/Math.max(1,people(G).length)))}</b></div>`}</div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">En qué se va</h3>${cats.map(([c,v]) => `<div class="cbar"><span style="font-size:22px">${CATS[c][0]}</span><div><div class="row" style="justify-content:space-between"><span>${CATS[c][1]}</span><span class="muted">${Math.round(v/tot*100)} %</span></div><div class="bar" style="margin-top:4px"><i style="left:0;width:${v/tot*100}%;background:var(--acc)"></i></div></div><b style="font-variant-numeric:tabular-nums">${eur(v)}</b></div>`).join("")}</div>
+    <div class="card"><h3 style="font-size:18px;margin-bottom:6px">Por persona</h3>${people(G).map(p => `<div class="tr"><span><b>${esc(p.n)}</b><br><span class="muted">pagó ${eur(paid[p.i]||0)}</span></span><span style="text-align:right"><span class="muted">le corresponde</span><br><b>${eur(cons[p.i]||0)}</b></span></div>`).join("")}</div>`;
+}
+function tabAjustes(G) {
+  const me = DB.me[G.id];
+  return `<div class="card"><label for="gName" style="margin-top:0">Nombre del grupo</label><input id="gName" value="${esc(G.n)}" maxlength="60"></div>
+  <div class="card"><h3 style="font-size:18px">Personas</h3><p class="muted" style="margin:4px 0 0">El móvil es para WhatsApp y Bizum. El IBAN es opcional, por si alguien prefiere transferencia.</p>
+  ${people(G).map(p => `<div class="pedit" data-pid="${p.i}"><div class="g2">
+    <div><label>Nombre ${p.i === me ? '<span class="muted">(tú)</span>' : ""}</label><input data-pf="n" value="${esc(p.n)}" maxlength="40"></div>
+    <div><label>Móvil (Bizum)</label><input data-pf="t" type="tel" inputmode="tel" value="${esc(p.t)}" placeholder="612 345 678"></div>
+    <div class="full"><label>IBAN <span class="muted">opcional</span></label><input data-pf="b" value="${esc(ibanFmt(p.b))}" placeholder="ES00 0000 0000 0000 0000 0000" autocapitalize="characters"></div></div>
+    ${p.i === me ? "" : `<div class="actions" style="margin-top:8px"><button class="btn-ghost btn-sm" data-pdel="${p.i}">Quitar del grupo</button></div>`}</div>`).join("")}
+  <div class="actions"><button class="btn-ghost btn-sm" id="pAdd">+ Añadir persona</button></div></div>
+  <div class="card"><p class="muted" style="margin-top:0">${me ? `En este móvil eres <b>${esc(P(G,me).n)}</b>.` : ""} Todo se guarda en tu móvil y viaja dentro del enlace: no hay servidores ni cuentas. Comparte el enlace solo con la gente del grupo.</p>
+  <div class="actions"><button class="btn-ghost btn-sm" id="meChange">Cambiar quién soy</button><button class="btn-ghost btn-sm" id="gDel" style="color:var(--neg)">Quitar grupo de este móvil</button></div></div>`;
+}
+
+/* ---------- añadir / editar gasto ---------- */
+let F = null;
+function renderGasto(gid, eid) {
+  const G = DB.g[gid]; CUR = G; const me = DB.me[gid];
+  const old = eid ? G.e.find(e => e.i === eid && !e.x) : null;
+  if (!F || F.gid !== gid || F.eid !== (eid||"")) {
+    F = old ? {gid, eid, t:old.t, a:inputEur(old.a), by:old.by, d:old.d, c:old.c, k:old.k, mode:old.m ? "ex" : "eq", w:old.w ? [...old.w] : Object.keys(old.m||{}), m:Object.fromEntries(Object.entries(old.m||{}).map(([k,v]) => [k, inputEur(v)]))}
+            : {gid, eid:"", t:"", a:"", by:me || people(G)[0].i, d:today(), c:"ot", k:"g", mode:"eq", w:people(G).map(p => p.i), m:{}};
+  }
+  const ps = people(G).concat(G.p.filter(p => p.x && (F.by === p.i || F.w.includes(p.i))));
+  const isR = F.k === "r";
+  $("#eBody").innerHTML = `<div class="row"><a class="btn btn-ghost btn-sm" href="#grupo/${gid}">← Volver</a></div>
+  <h2 style="font-size:clamp(26px,6vw,34px);margin-top:14px">${old ? (isR ? "Pago entre vosotros" : "Editar gasto") : "Nuevo gasto"}</h2>
+  <div class="card">
+  ${isR ? "" : `<label for="fT" style="margin-top:0">Concepto</label><input id="fT" value="${esc(F.t)}" placeholder="Cena, gasolina, súper…" maxlength="80">`}
+  <div class="g2"><div><label for="fA">Importe (€)</label><input id="fA" inputmode="decimal" value="${esc(F.a)}" placeholder="0,00" style="font-size:22px;font-weight:700"></div>
+  <div><label for="fD">Fecha</label><input id="fD" type="date" value="${esc(F.d)}"></div></div>
+  <label for="fBy">${isR ? "Pagó" : "Lo pagó"}</label><select id="fBy">${ps.map(p => `<option value="${p.i}" ${p.i===F.by?"selected":""}>${esc(p.n)}${p.i===me?" (tú)":""}</option>`).join("")}</select>
+  ${isR ? `<label>A</label><select id="fTo">${ps.map(p => `<option value="${p.i}" ${p.i===F.w[0]?"selected":""}>${esc(p.n)}</option>`).join("")}</select>` : `
+  <label>Tipo</label><div class="cats">${Object.entries(CATS).map(([k,[i,n]]) => `<button data-cat="${k}" aria-pressed="${F.c===k}">${i} ${n}</button>`).join("")}</div>
+  <label>¿Entre quiénes?</label>
+  <div class="seg"><button data-mode="eq" aria-pressed="${F.mode==="eq"}">A partes iguales</button><button data-mode="ex" aria-pressed="${F.mode==="ex"}">Importes distintos</button></div>
+  <div id="fSplit" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:6px"><button class="btn-ghost btn-sm" id="fAll">Todos</button><button class="btn-ghost btn-sm" id="fNone">Ninguno</button></div>`}
+  <div id="fMsg"></div>
+  <div class="actions"><button class="btn-main" id="fSave" style="flex:1">${old ? "Guardar cambios" : "Añadir gasto"}</button></div>
+  ${old ? `<div class="actions"><button class="btn-ghost" id="fDel" style="color:var(--neg)">Borrar ${isR ? "pago" : "gasto"}</button></div>` : ""}
+  </div>` + AD("gasto");
+  if (!isR) renderSplit(G, ps);
+  if (!old) setTimeout(() => $("#fT") && $("#fT").focus(), 50);
+}
+function renderSplit(G, ps) {
+  ps = ps || people(G);
+  const a = cents(F.a) || 0; const n = F.w.length;
+  const eq = n ? shares({a, w:F.w}) : {};
+  $("#fSplit").innerHTML = `<div class="card" style="padding:4px 14px;margin-top:0">${ps.map(p => `<div class="split"><label><input type="checkbox" data-w="${p.i}" ${F.w.includes(p.i)?"checked":""}>${esc(p.n)}</label>
+    ${F.mode === "eq" ? `<span class="sh">${F.w.includes(p.i) && a ? eur(eq[p.i]) : "—"}</span>` : `<input type="text" inputmode="decimal" data-m="${p.i}" value="${esc(F.m[p.i]||"")}" placeholder="0,00" aria-label="Parte de ${esc(p.n)}">`}</div>`).join("")}</div>
+    ${F.mode === "ex" ? `<p class="muted" id="fSum" style="margin:6px 0 0"></p>` : ""}`;
+  if (F.mode === "ex") sumCheck();
+}
+function sumCheck() {
+  const a = cents(F.a) || 0; const s = Object.entries(F.m).reduce((t,[k,v]) => t + (F.w.includes(k) ? (cents(v)||0) : 0), 0);
+  const el = $("#fSum"); if (!el) return;
+  el.innerHTML = s === a ? `<span class="pos">Cuadra ✓ ${eur(s)}</span>` : `Repartido ${eur(s)} de ${eur(a)} · ${s < a ? "faltan" : "sobran"} <b>${eur(Math.abs(a-s))}</b>`;
+}
+$("#eBody").addEventListener("input", e => {
+  if (!F) return; const id = e.target.id;
+  if (id === "fT") F.t = e.target.value;
+  if (id === "fA") { F.a = e.target.value; if (F.k !== "r") { if (F.mode === "eq") renderSplit(CUR); else sumCheck(); } }
+  if (id === "fD") F.d = e.target.value;
+  if (e.target.dataset.m) { F.m[e.target.dataset.m] = e.target.value; if (!F.w.includes(e.target.dataset.m) && e.target.value) F.w.push(e.target.dataset.m); sumCheck(); }
+});
+$("#eBody").addEventListener("change", e => {
+  if (!F) return;
+  if (e.target.id === "fBy") F.by = e.target.value;
+  if (e.target.id === "fTo") F.w = [e.target.value];
+  if (e.target.dataset.w) { const id = e.target.dataset.w; F.w = e.target.checked ? [...new Set([...F.w, id])] : F.w.filter(x => x !== id); if (F.mode === "ex" && !e.target.checked) delete F.m[id]; renderSplit(CUR); }
+});
+$("#eBody").addEventListener("click", e => {
+  if (!F) return; const t = e.target.closest("button"); if (!t) return; const G = CUR;
+  if (t.dataset.cat) { F.c = t.dataset.cat; document.querySelectorAll("[data-cat]").forEach(b => b.setAttribute("aria-pressed", String(b === t))); }
+  if (t.dataset.mode) { F.mode = t.dataset.mode; document.querySelectorAll("[data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b === t))); renderSplit(G); }
+  if (t.id === "fAll") { F.w = people(G).map(p => p.i); renderSplit(G); }
+  if (t.id === "fNone") { F.w = []; F.m = {}; renderSplit(G); }
+  if (t.id === "fDel") {
+    if (!confirm("¿Borrar? Se borrará también para los demás cuando les mandes el enlace.")) return;
+    const ex = G.e.find(x => x.i === F.eid); ex.x = 1; ex.u = now(); touch(G); const gid = F.gid; F = null; location.hash = "#grupo/" + gid; setTimeout(() => toast("Borrado. Envía el enlace al grupo"), 200);
+  }
+  if (t.id === "fSave") {
+    const a = cents(F.a); const msg = s => $("#fMsg").innerHTML = `<div class="msg">${s}</div>`;
+    if (!(a > 0)) return msg("Pon el importe.");
+    if (a > 1e9) return msg("Ese importe es demasiado alto.");
+    const o = {i:F.eid || uid(), t:(F.t||"").trim(), a, by:F.by, d:F.d || today(), c:F.c, k:F.k, u:now()};
+    if (F.k === "r") { if (F.w[0] === F.by) return msg("Quien paga y quien recibe no pueden ser la misma persona."); o.w = [F.w[0]]; }
+    else if (F.mode === "eq") { if (!F.w.length) return msg("Marca al menos a una persona."); o.w = [...F.w]; }
+    else {
+      const m = {}; let s = 0; F.w.forEach(k => { const v = cents(F.m[k]) || 0; if (v > 0) { m[k] = v; s += v; } });
+      if (!Object.keys(m).length) return msg("Pon cuánto le toca a cada uno.");
+      if (s !== a) return msg(`Las partes suman ${eur(s)} y el gasto es de ${eur(a)}. Tienen que cuadrar.`);
+      o.m = m;
+    }
+    if (!o.t && o.k !== "r") o.t = CATS[o.c][1];
+    const k = G.e.findIndex(x => x.i === o.i); if (k >= 0) G.e[k] = o; else G.e.push(o);
+    touch(G); const gid = F.gid; F = null; TAB = "gastos"; location.hash = "#grupo/" + gid;
+    setTimeout(() => { toast(k >= 0 ? "Guardado ✓" : "Gasto apuntado ✓"); if (++saves % 3 === 0) popAd("tras-gasto"); }, 200);
+  }
+});
+document.addEventListener("click", e => { const a = e.target.closest("#fab"); if (a) F = null; });
+
+route();
+}
+</script>
+</body>
+</html>
